@@ -104,13 +104,14 @@ def _next_session_start(
     return candidate
 
 
-def run_service(dry_run: bool = False, run_once: bool = False) -> None:
+def run_service(dry_run: bool = False, run_once: bool = False, lang: str = "en", console_only: Optional[bool] = None) -> None:
     _load_env_file(config.ROOT_DIR / ".env")
     store = CandleStore()
     state = StateStore()
     telegram_cfg = config.load_telegram_config()
     # If no token provided, default to console-only mode
-    console_only = not telegram_cfg.token
+    if console_only is None:
+        console_only = not telegram_cfg.token
     notifier = TelegramNotifier(**telegram_cfg.__dict__, state=state, dry_run=dry_run or console_only)
     sessions_list = load_session_definitions()
     sessions_by_name = {s.name: s for s in sessions_list}
@@ -162,7 +163,7 @@ def run_service(dry_run: bool = False, run_once: bool = False) -> None:
                 sessions_list, start_dt, exclude_names={session.name}
             )
             message = format_session_message(
-                session, stats, backtests, start_dt.date(), next_for_message
+                session, stats, backtests, start_dt.date(), next_for_message, lang=lang
             )
             color = "\x1b[35m"  # magenta
             reset = "\x1b[0m"
@@ -190,6 +191,36 @@ if __name__ == "__main__":
         action="store_true",
         help="Run a single update/notify cycle and exit (useful for quick checks).",
     )
+    parser.add_argument(
+        "--lang",
+        choices=["en", "ru"],
+        help="Preferred language for messages (en/ru).",
+    )
+    parser.add_argument(
+        "--console",
+        action="store_true",
+        help="Force console-only mode even if Telegram token is set.",
+    )
     args = parser.parse_args()
     dry_run = args.dry_run or _env_flag("SESSION_REAPER_DRY_RUN")
-    run_service(dry_run=dry_run, run_once=args.once)
+    lang = args.lang or os.environ.get("SESSION_REAPER_LANG")
+    if not lang:
+        try:
+            choice = input("Select language (en/ru) [en]: ").strip().lower()
+            lang = choice if choice in {"en", "ru"} else "en"
+        except EOFError:
+            lang = "en"
+
+    console_only = args.console or _env_flag("SESSION_REAPER_CONSOLE")
+    if console_only:
+        run_service(dry_run=True, run_once=args.once, lang=lang, console_only=True)
+        raise SystemExit
+
+    if not config.load_telegram_config().token:
+        try:
+            choice = input("Use Telegram for alerts? (y/n) [n]: ").strip().lower()
+            console_only = choice != "y"
+        except EOFError:
+            console_only = True
+
+    run_service(dry_run=dry_run, run_once=args.once, lang=lang, console_only=console_only)

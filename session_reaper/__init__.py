@@ -1,0 +1,3 @@
+"""
+Session Reaper package bootstrap.
+"""

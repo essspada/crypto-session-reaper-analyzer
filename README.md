@@ -1,12 +1,14 @@
 # Session Reaper
 
+English | [Русский](README.ru.md)
+
 Session Reaper is a hands-off Telegram bot that tracks how BTC/ETH behave during global trading sessions. It downloads 15m Binance data, slices it into sessions, builds 30d/365d stats, runs a simple directional backtest (with fees/slippage), and sends a clean alert at every session open in Europe/Warsaw time.
 
 ## What it solves
-- “Как вела себя пара во время конкретной сессии?” — показывает средний ход и доли рост/падение/флэт.
-- “Есть ли устойчивый уклон?” — даёт краткий bias (лонг/шорт/баланс) за 30/365 дней.
-- “Что, если торговать этот уклон?” — выводит PnL бэктеста с учётом комиссий/проскальзывания.
-- Делает это автономно: качает историю, обновляет данные раз в минуту, уведомляет без дублей.
+- “How does the pair move during this session?” — shows average move and up/down/flat shares.
+- “Is there a persistent bias?” — 30d/365d long/short/balance bias at a glance.
+- “What if I trade the bias?” — backtest PnL with fees/slippage (no lookahead).
+- Fully autonomous: fetches history, updates every minute, and avoids duplicate alerts.
 
 ## Features
 - Pairs: BTCUSDT, ETHUSDT (tweak in `config.py`).
@@ -17,7 +19,8 @@ Session Reaper is a hands-off Telegram bot that tracks how BTC/ETH behave during
 
 ## Quick start
 ```bash
-cd /mnt/d/session-reaper-github
+# clone or download, then:
+cd crypto-session-reaper-analyzer
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

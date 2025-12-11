@@ -1,5 +1,7 @@
 # Session Reaper
 
+[English](README.md) | Русский
+
 Автономный Telegram-бот, который показывает, как BTC/ETH ведут себя в разные биржевые сессии. Качает 15m-данные Binance, режет их по сессиям, считает статистику за 30/365 дней, прогоняет бэктест с учётом комиссий/слипа и шлёт аккуратные алерты при открытии каждой сессии (время Europe/Warsaw).
 
 ## Зачем
@@ -17,7 +19,8 @@
 
 ## Быстрый запуск
 ```bash
-cd /mnt/d/session-reaper-github
+# клонируйте или скачайте репозиторий, затем:
+cd crypto-session-reaper-analyzer
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
